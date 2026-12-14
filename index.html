@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과제분석과 수준별 교육목표 학습지</title>
+<meta name="claude:search" content="특수교육대상자의 개별화교육계획(IEP)을 세울 때 쓰는 웹 학습지. 단원을 차시로 나누고, 차시마다 목표 과제를 단계로 쪼개는 과제분석을 한 뒤 수준별 교육목표를 조건·행동·기준으로 작성한다. 차시 수, 과제분석 단계 수, 수준 수를 자유롭게 늘리고 줄일 수 있으며, 완성한 내용을 글로 복사할 수 있다. 단계와 차시는 끌어서 순서를 바꾼다. 차시별 과제분석 워크시트, IEP 목표 작성 도구.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 배치: 한 단짜리 학습지. 1~5 번호 구역이 위에서 아래로 이어지고, 써넣는 칸은 형광펜 바탕으로 구분한다. 2번에서 고른 차시가 3·4번에 펼쳐진다. */
+:root{
+  --paper:#f3f6f3; --surface:#ffffff; --ink:#1b2a29; --muted:#5a6b68; --line:#cdd7d2;
+  --accent:#0f6e63; --on-accent:#ffffff; --fill:#fff7cf; --warn:#a84a05; --ok:#1d7a3e;
+  --display:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --body:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --shadow:0 1px 2px rgba(20,40,38,.05),0 8px 24px -12px rgba(20,40,38,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111918; --surface:#192422; --ink:#e5eeeb; --muted:#9aafaa; --line:#30413e;
+    --accent:#5fc9b8; --on-accent:#0c1b19; --fill:#39341d; --warn:#f2a562; --ok:#7fd69a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111918; --surface:#192422; --ink:#e5eeeb; --muted:#9aafaa; --line:#30413e;
+  --accent:#5fc9b8; --on-accent:#0c1b19; --fill:#39341d; --warn:#f2a562; --ok:#7fd69a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+main{max-width:880px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:2rem;font-weight:800}
+h2{font-size:1.3rem}
+h3{font-size:1.05rem}
+p{margin:0}
+.lead{color:var(--muted);max-width:40em}
+header{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px;margin:0 -8px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-radius:0 0 12px 12px}
+.toc button{white-space:nowrap;border-radius:99px;font-size:.9rem;font-weight:600;padding:5px 14px}
+.toc .now{margin-left:auto;align-self:center;white-space:nowrap;font-size:.85rem;color:var(--muted);padding:0 6px}
+button{transition:border-color .15s,background .15s,transform .05s}
+button:active:not(:disabled){transform:translateY(1px)}
+button.icon{display:inline-flex;align-items:center;justify-content:center}
+button.icon svg{width:16px;height:16px}
+.grab{cursor:grab;user-select:none;touch-action:none}
+.grab:active{cursor:grabbing}
+.sortable-ghost{opacity:.35}
+.sortable-chosen{background:var(--paper);border-radius:8px}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+.notice{font-size:.9rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+section{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);scroll-margin-top:64px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.num{font-weight:700;font-size:.95rem;color:var(--on-accent);background:var(--accent);width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:center;font-variant-numeric:tabular-nums}
+.hint{font-size:.9rem;color:var(--muted)}
+.badge{font-size:.88rem;font-weight:600;background:var(--accent);color:var(--on-accent);border-radius:99px;padding:2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>span{font-size:.82rem;font-weight:600;color:var(--muted)}
+input[type=text],textarea,select,input[type=number]{
+  font:inherit;color:var(--ink);background:var(--fill);border:0;border-bottom:1.5px solid var(--line);
+  border-radius:4px 4px 0 0;padding:7px 9px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:4.2em}
+select{cursor:pointer}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button.icon{padding:4px 8px;min-width:34px;line-height:1.3}
+button:disabled{opacity:.35;cursor:default}
+.stepper{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--accent);border-radius:8px}
+.stepper label{font-weight:600}
+.stepper input{width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.stepper .hint{margin-left:4px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 148px auto;gap:8px;align-items:start}
+.row .n{font-weight:700;font-size:1.05rem;text-align:right;padding-top:6px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.acts{display:flex;gap:4px}
+.row .msg{grid-column:2 / -1}
+.msg{font-size:.84rem;color:var(--warn)}
+.lesson{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.lesson[aria-current="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.lesson .n{font-weight:700;font-size:1rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.lesson .meta{grid-column:2;font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson .acts{grid-row:1 / span 2;grid-column:3;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:620px){
+  .row{grid-template-columns:28px minmax(0,1fr)}
+  .row select,.row .acts,.row .msg{grid-column:2}
+  .lesson{grid-template-columns:52px minmax(0,1fr)}
+  .lesson .acts{grid-row:auto;grid-column:2;justify-content:flex-start}
+}
+.strip{display:flex;gap:3px}
+.strip div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.strip i{display:block;width:100%;height:18px;border-radius:3px;border:1px solid var(--accent);background:var(--accent)}
+.strip .target i{outline:2px solid var(--warn);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:10px;border-radius:2px;border:1px solid var(--accent);background:var(--accent);display:inline-block}
+.p0{opacity:1}.p1{opacity:.72}.p2{opacity:.56}.p3{opacity:.4}.p4{opacity:.25}.p5{opacity:.1}
+.summary{font-weight:600}
+.radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.radios label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer}
+.radios label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.radios b{display:block}
+.radios small{color:var(--muted);font-size:.84rem;line-height:1.45;display:block}
+.radios input{margin-top:5px;accent-color:var(--accent)}
+.levels{display:flex;flex-direction:column;gap:14px}
+.level{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.level-top{display:flex;gap:8px;align-items:center}
+.level-top input{font-weight:700;font-size:1.05rem;max-width:260px}
+.level-top button{margin-left:auto}
+.range{display:flex;align-items:center;gap:6px}
+.range select{width:auto;flex:1}
+.sentence{background:var(--paper);border-radius:6px;padding:10px 12px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;border-radius:99px;padding:2px 10px;border:1px solid currentColor}
+.chip.ok{color:var(--ok)}.chip.no{color:var(--warn)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--body);font-size:.92rem;line-height:1.7;background:var(--paper);border-radius:8px;padding:14px;max-height:520px;overflow:auto}
+.status{font-size:.88rem;color:var(--ok)}
+details{font-size:.92rem}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+details ul{margin:8px 0 0;padding-left:1.2em;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>과제분석과 수준별 교육목표 학습지</h1>
+  <p class="lead">개별화교육계획(IEP)에 넣을 단원을 차시로 나누고, 차시마다 목표 과제를 작은 단계로 분석한 뒤 수준별 교육목표를 씁니다. 1번부터 차례로 채우면 5번에 정리본이 만들어집니다.</p>
+  <p class="notice">학생 실명 대신 별칭이나 이니셜을 쓰세요. 입력한 내용은 이 브라우저에만 임시 저장되며 다른 사람에게 전달되지 않습니다.</p>
+  <div class="toolbar">
+    <button type="button" id="btn-example">예시 불러오기 (간단한 음식 조리하기, 3차시)</button>
+    <button type="button" id="btn-clear">빈 학습지로 시작</button>
+    <span class="hint" id="example-flag"></span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="학습지 구역">
+  <button type="button" data-go="h-1">1 학생·단원</button>
+  <button type="button" data-go="h-2">2 차시 구성</button>
+  <button type="button" data-go="h-3">3 과제분석</button>
+  <button type="button" data-go="h-4">4 수준별 목표</button>
+  <button type="button" data-go="h-5">5 정리본</button>
+  <span class="now" data-cur-badge></span>
+</nav>
+
+<section aria-labelledby="h-1">
+  <div class="sec-head"><span class="num">1</span><h2 id="h-1">학생과 단원</h2></div>
+  <div class="grid">
+    <label class="field"><span>학생 (별칭)</span><input type="text" id="f-student" placeholder="예: 학생 A"></label>
+    <label class="field"><span>학년·과정</span><input type="text" id="f-grade" placeholder="예: 고등학교 2학년"></label>
+    <label class="field"><span>교과·영역</span><input type="text" id="f-area" placeholder="예: 진로와 직업, 일상생활"></label>
+  </div>
+  <label class="field"><span>단원·제재 (여러 차시에 걸쳐 가르칠 큰 주제)</span><input type="text" id="f-unit" placeholder="예: 간단한 음식 조리하기"></label>
+  <label class="field"><span>현행 수준 (지금 할 수 있는 것과 어려워하는 것)</span><textarea id="f-present" placeholder="관찰한 사실을 중심으로 씁니다."></textarea></label>
+</section>
+
+<section aria-labelledby="h-2">
+  <div class="sec-head"><span class="num">2</span><h2 id="h-2">차시 구성</h2><span class="hint">차시마다 가르칠 목표 과제를 하나씩 정합니다. 고른 차시가 3번과 4번에 펼쳐집니다.</span></div>
+  <div class="stepper">
+    <label for="lesson-count">차시 수</label>
+    <button type="button" class="icon" id="lesson-minus" aria-label="차시 하나 줄이기">−</button>
+    <input type="number" id="lesson-count" min="1" max="20" inputmode="numeric">
+    <button type="button" class="icon" id="lesson-plus" aria-label="차시 하나 늘리기">+</button>
+    <span class="hint">1~20차시. 줄이면 끝 차시부터 빠지고, 다시 늘리면 되돌아옵니다.</span>
+  </div>
+  <div class="rows" id="lessons"></div>
+</section>
+
+<section aria-labelledby="h-3">
+  <div class="sec-head"><span class="num">3</span><h2 id="h-3">과제분석</h2><span class="badge" data-cur-badge></span><span class="hint">과제를 수행 순서대로, 한 단계에 한 가지 행동으로 나눕니다.</span></div>
+  <div class="stepper">
+    <label for="step-count">단계 수</label>
+    <button type="button" class="icon" id="step-minus" aria-label="단계 하나 줄이기">−</button>
+    <input type="number" id="step-count" min="1" max="30" inputmode="numeric">
+    <button type="button" class="icon" id="step-plus" aria-label="단계 하나 늘리기">+</button>
+    <span class="hint">1~30단계. 차시마다 따로 정합니다. 번호를 끌면 순서가 바뀝니다.</span>
+  </div>
+  <div class="rows" id="steps"></div>
+  <details>
+    <summary>단계를 쓸 때 점검할 것</summary>
+    <ul>
+      <li>눈으로 보고 셀 수 있는 행동으로 씁니다. (안다, 이해한다 → 가리킨다, 누른다, 붓는다)</li>
+      <li>한 단계에 행동 하나만 담습니다. 학생이 어려워하는 단계는 더 잘게 나눕니다.</li>
+      <li>한 차시 안에 연습까지 마칠 수 있는 분량인지 봅니다. 넘치면 차시를 나눕니다.</li>
+      <li>직접 해 보거나 능숙한 사람을 관찰해서 빠진 단계가 없는지 확인합니다.</li>
+    </ul>
+  </details>
+  <h3>기초선: 단계별 현재 수행 수준</h3>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+  <p class="summary" id="baseline"></p>
+  <h3>지도 방법</h3>
+  <div class="radios" id="chain"></div>
+  <p class="hint" id="chain-target"></p>
+</section>
+
+<section aria-labelledby="h-4">
+  <div class="sec-head"><span class="num">4</span><h2 id="h-4">수준별 교육목표</h2><span class="badge" data-cur-badge></span><span class="hint">조건, 행동, 기준이 모두 들어가야 평가할 수 있는 목표가 됩니다.</span></div>
+  <div class="stepper">
+    <label for="level-count">수준 수</label>
+    <button type="button" class="icon" id="level-minus" aria-label="수준 하나 줄이기">−</button>
+    <input type="number" id="level-count" min="1" max="6" inputmode="numeric">
+    <button type="button" class="icon" id="level-plus" aria-label="수준 하나 늘리기">+</button>
+    <button type="button" id="btn-spread">단계를 수준에 고르게 나누기</button>
+    <span class="hint">1~6수준. 차시마다 따로 정합니다.</span>
+  </div>
+  <div class="levels" id="levels"></div>
+  <div class="toolbar">
+    <button type="button" id="btn-prev">← 이전 차시</button>
+    <button type="button" id="btn-next">다음 차시 →</button>
+  </div>
+</section>
+
+<section aria-labelledby="h-5">
+  <div class="sec-head"><span class="num">5</span><h2 id="h-5">정리본</h2><span class="hint">모든 차시가 담깁니다. 복사해서 개별화교육계획 문서에 붙여 넣으세요.</span></div>
+  <pre id="output" tabindex="0"></pre>
+  <div class="toolbar">
+    <button type="button" class="primary" id="btn-copy">정리본 복사</button>
+    <span class="status" id="copy-status" role="status"></span>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script src="https://unpkg.com/lucide@0.378.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+"use strict";
+var KEY="iep-task-analysis-v1";
+var PROMPTS=[["I","독립 수행"],["V","언어 촉진"],["G","몸짓 촉진"],["M","시범(모델링)"],["PP","부분 신체 촉진"],["FP","전체 신체 촉진"]];
+var CHAINS=[
+  ["forward","전진 연쇄","첫 단계부터 하나씩 익히고, 익힌 단계 뒤에 다음 단계를 붙입니다."],
+  ["backward","후진 연쇄","마지막 단계부터 가르쳐 매번 과제를 완성하는 경험을 줍니다."],
+  ["total","전체 과제 제시","매 회기 모든 단계를 수행하고, 필요한 단계에만 촉진을 줍니다."]
+];
+var EVALS=["관찰(과제분석 점검표)","수행평가","포트폴리오","면담·구술"];
+var VAGUE=/이해|안다|알게|알 수|느낀|느낄|기른다|함양|인식|깨닫|익힌다|습득|향상/;
+var MAXS=30, MAXL=6, MAXT=20;
+
+function blankStep(){return {text:"",prompt:"I"};}
+function blankLevel(i){return {name:(i+1)+"수준",cond:"",from:1,to:1,action:"",crit:"",evalm:EVALS[0]};}
+function spread(ls){
+  var n=ls.steps.length,l=ls.levels.length;
+  ls.levels.forEach(function(lv,i){lv.from=1;lv.to=Math.max(1,Math.ceil(n*(i+1)/l));});
+}
+function blankLesson(like){
+  var ls={title:"",chain:like?like.chain:"forward",steps:[],levels:[]};
+  for(var i=0;i<5;i++)ls.steps.push(blankStep());
+  var names=like?like.levels.map(function(l){return l.name;}):["1수준","2수준","3수준"];
+  names.forEach(function(nm,j){var lv=blankLevel(j);lv.name=nm;ls.levels.push(lv);});
+  spread(ls);return ls;
+}
+function blank(){return {student:"",grade:"",area:"",unit:"",present:"",lessons:[blankLesson()],cur:0,example:false};}
+function mk(title,chain,texts,prompts,levels){
+  return {title:title,chain:chain,steps:texts.map(function(x,i){return {text:x,prompt:prompts[i]};}),
+    levels:levels.map(function(a){return {name:a[0],cond:a[1],from:a[2],to:a[3],action:a[4],crit:a[5],evalm:a[6]||EVALS[0]};})};
+}
+function example(){
+  return {student:"학생 A",grade:"고등학교 2학년",area:"진로와 직업 (일상생활)",unit:"간단한 음식 조리하기",
+    present:"봉지와 뚜껑을 손으로 뜯고 열 수 있다. 숫자 1~10을 읽는다. 손을 씻을 때 비누칠을 2~3초 만에 끝낸다. 뜨거운 물을 다룰 때 손이 떨려 물을 흘리는 일이 잦고, 타이머를 스스로 맞춘 적은 없다.",
+    cur:1,example:true,
+    lessons:[
+      mk("조리 전 손 씻기","forward",
+        ["소매를 팔꿈치까지 걷는다","수도꼭지를 올려 물을 튼다","물비누 펌프를 한 번 누른다","손바닥과 손등을 20초 동안 문지른다","흐르는 물에 거품을 헹군다","종이 수건으로 물기를 닦는다"],
+        ["I","I","I","V","I","G"],
+        [["1수준 (기초)","교사의 언어 촉진을 받으며",1,6,"수행한다","5회 중 4회 이상"],
+         ["2수준 (심화)","세면대 앞 그림 순서표를 보며",1,6,"스스로 수행한다","연속 5일 동안"]]),
+      mk("컵라면 조리하기","total",
+        ["컵라면 뚜껑을 표시선까지 연다","스프 봉지를 뜯어 면 위에 붓는다","전기 주전자에 물을 넣고 전원을 켠다","물이 끓으면 용기 안쪽 선까지 물을 붓는다","뚜껑을 덮고 젓가락을 올려 둔다","타이머를 3분에 맞추고 시작 단추를 누른다","타이머가 울리면 뚜껑을 떼어 낸다","젓가락으로 면을 저어 섞는다"],
+        ["I","I","V","PP","I","M","V","I"],
+        [["1수준 (기초)","교사의 시범과 언어 촉진을 받으며",1,3,"수행한다","5회 중 4회 이상"],
+         ["2수준 (기본)","그림 순서표를 보며",1,6,"언어 촉진 1회 이내로 수행한다","5회 중 4회 이상"],
+         ["3수준 (심화)","조리 도구가 준비된 가사실에서",1,8,"스스로 수행한다","연속 3회기 동안",EVALS[1]]]),
+      mk("먹은 자리 정리하기","backward",
+        ["남은 국물을 개수대 거름망에 붓는다","빈 용기를 물로 헹군다","용기와 뚜껑을 분리배출함에 넣는다","젓가락을 설거지통에 넣는다","행주로 식탁을 닦는다"],
+        ["V","I","M","I","V"],
+        [["1수준 (기초)","교사의 시범을 본 뒤",4,5,"수행한다","5회 중 4회 이상"],
+         ["2수준 (기본)","교사의 언어 촉진을 받으며",1,5,"수행한다","5회 중 4회 이상"],
+         ["3수준 (심화)","식사를 마친 뒤 별도 지시 없이",1,5,"스스로 수행한다","연속 3회기 동안",EVALS[1]]])
+    ]};
+}
+
+var state, stash;
+function resetStash(){stash={steps:[],levels:[],lessons:[]};}
+function migrate(s){
+  if(!s||typeof s!=="object")return null;
+  if(!Array.isArray(s.lessons)&&Array.isArray(s.steps)&&Array.isArray(s.levels)){
+    /* 차시 구조 이전에 저장한 내용: 1차시로 옮긴다 */
+    s={student:s.student,grade:s.grade,area:s.area,unit:"",present:s.present,cur:0,example:!!s.example,
+      lessons:[{title:s.task||"",chain:s.chain||"forward",steps:s.steps,levels:s.levels}]};
+  }
+  if(!Array.isArray(s.lessons)||!s.lessons.length)return null;
+  s.lessons=s.lessons.filter(function(l){return l&&Array.isArray(l.steps)&&l.steps.length&&Array.isArray(l.levels)&&l.levels.length;});
+  if(!s.lessons.length)return null;
+  s.cur=Math.max(0,Math.min(s.lessons.length-1,Number(s.cur)||0));
+  return s;
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var s=migrate(JSON.parse(raw));if(s)return s;}}catch(e){}
+  return example();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function L(){return state.lessons[state.cur];}
+
+function $(id){return document.getElementById(id);}
+function el(tag,props,kids){
+  var e=document.createElement(tag);
+  if(props)for(var k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.indexOf("on")===0)e.addEventListener(k.slice(2),props[k]);else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k]);}
+  (kids||[]).forEach(function(c){if(c)e.appendChild(c);});
+  return e;
+}
+function pIndex(code){for(var i=0;i<PROMPTS.length;i++)if(PROMPTS[i][0]===code)return i;return 0;}
+function pName(code){return PROMPTS[pIndex(code)][1];}
+
+/* ---------- 1. 기본 정보 ---------- */
+var BASIC=[["f-student","student"],["f-grade","grade"],["f-area","area"],["f-unit","unit"],["f-present","present"]];
+BASIC.forEach(function(b){$(b[0]).addEventListener("input",function(e){state[b[1]]=e.target.value;touched();});});
+function fillBasic(){BASIC.forEach(function(b){$(b[0]).value=state[b[1]]||"";});}
+
+/* ---------- 2. 차시 구성 ---------- */
+function baseline(ls){
+  var n=ls.steps.length,ind=ls.steps.filter(function(s){return s.prompt==="I";}).length;
+  return {n:n,ind:ind,pct:Math.round(ind/n*100)};
+}
+function lessonMeta(ls){var b=baseline(ls);return "과제분석 "+b.n+"단계 · "+ls.levels.length+"수준 · 독립 수행 "+b.ind+"/"+b.n+" ("+b.pct+"%)";}
+function selectLesson(i){
+  state.cur=Math.max(0,Math.min(state.lessons.length-1,i));
+  stash.steps=[];stash.levels=[];
+  renderLessons();renderSteps();renderChain();renderLevels();refresh();save();
+}
+function renderLessons(){
+  var box=$("lessons");box.textContent="";
+  var n=state.lessons.length;
+  state.lessons.forEach(function(ls,i){
+    var cur=i===state.cur;
+    var meta=el("div",{class:"meta"});meta.dataset.lessonMeta=i;
+    var row=el("div",{class:"lesson"},[
+      el("div",{class:"n grab",title:"끌어서 순서 바꾸기",text:(i+1)+"차시"}),
+      el("input",{type:"text",id:"lesson-title-"+i,value:ls.title,placeholder:(i+1)+"차시 목표 과제 (예: 컵라면 조리하기)","aria-label":(i+1)+"차시 목표 과제",
+        oninput:function(e){ls.title=e.target.value;touched();}}),
+      el("div",{class:"acts"},[
+        el("button",{type:"button",class:cur?"primary":"",text:cur?"작성 중":"이 차시 작성",disabled:cur,"aria-label":(i+1)+"차시 작성하기",onclick:function(){selectLesson(i);}}),
+        el("button",{type:"button",class:"icon",text:"↑","aria-label":(i+1)+"차시를 앞으로",disabled:i===0,onclick:function(){moveLesson(i,-1);}}),
+        el("button",{type:"button",class:"icon",text:"↓","aria-label":(i+1)+"차시를 뒤로",disabled:i===n-1,onclick:function(){moveLesson(i,1);}}),
+        el("button",{type:"button",class:"icon",text:"×","aria-label":(i+1)+"차시 삭제",title:"이 차시 삭제",disabled:n<=1,onclick:function(){
+          stash.lessons.push(state.lessons.splice(i,1)[0]);
+          if(state.cur>i||state.cur>=state.lessons.length)state.cur=Math.max(0,state.cur-1);
+          state.example=false;selectLesson(state.cur);}})
+      ]),
+      meta
+    ]);
+    if(cur)row.setAttribute("aria-current","true");
+    box.appendChild(row);
+  });
+  $("lesson-count").value=n;
+  $("lesson-minus").disabled=n<=1;
+  $("lesson-plus").disabled=n>=MAXT;
+}
+function moveLesson(i,d){
+  var a=state.lessons,curObj=L(),t=a[i];a[i]=a[i+d];a[i+d]=t;
+  state.cur=a.indexOf(curObj);state.example=false;
+  renderLessons();refresh();save();
+}
+function setLessonCount(n){
+  n=Math.max(1,Math.min(MAXT,Math.round(n)||1));
+  var grew=n>state.lessons.length;
+  while(state.lessons.length>n)stash.lessons.push(state.lessons.pop());
+  while(state.lessons.length<n)state.lessons.push(stash.lessons.pop()||blankLesson(L()));
+  state.example=false;
+  selectLesson(grew?state.lessons.length-1:Math.min(state.cur,state.lessons.length-1));
+}
+$("lesson-minus").addEventListener("click",function(){setLessonCount(state.lessons.length-1);});
+$("lesson-plus").addEventListener("click",function(){setLessonCount(state.lessons.length+1);});
+$("lesson-count").addEventListener("change",function(e){setLessonCount(Number(e.target.value));});
+$("btn-prev").addEventListener("click",function(){selectLesson(state.cur-1);$("h-3").scrollIntoView();});
+$("btn-next").addEventListener("click",function(){selectLesson(state.cur+1);$("h-3").scrollIntoView();});
+
+/* ---------- 3. 과제분석 ---------- */
+function renderSteps(){
+  var box=$("steps");box.textContent="";
+  var steps=L().steps;
+  steps.forEach(function(st,i){
+    var n=steps.length;
+    var sel=el("select",{id:"step-prompt-"+i,"aria-label":(i+1)+"단계 현재 수행 수준",onchange:function(e){st.prompt=e.target.value;touched();}},
+      PROMPTS.map(function(p){return el("option",{value:p[0],text:p[1]});}));
+    sel.value=st.prompt;
+    var msg=el("div",{class:"msg"});msg.dataset.stepMsg=i;
+    box.appendChild(el("div",{class:"row"},[
+      el("div",{class:"n grab",title:"끌어서 순서 바꾸기",text:String(i+1)}),
+      el("input",{type:"text",id:"step-text-"+i,value:st.text,placeholder:(i+1)+"단계 행동","aria-label":(i+1)+"단계 행동",oninput:function(e){st.text=e.target.value;touched();}}),
+      sel,
+      el("div",{class:"acts"},[
+        el("button",{type:"button",class:"icon",text:"↑","aria-label":(i+1)+"단계를 위로",disabled:i===0,onclick:function(){move(i,-1);}}),
+        el("button",{type:"button",class:"icon",text:"↓","aria-label":(i+1)+"단계를 아래로",disabled:i===n-1,onclick:function(){move(i,1);}}),
+        el("button",{type:"button",class:"icon",text:"+","aria-label":(i+1)+"단계 아래에 단계 추가",title:"아래에 단계 추가",disabled:n>=MAXS,onclick:function(){steps.splice(i+1,0,blankStep());structural();var f=$("step-text-"+(i+1));if(f)f.focus();}}),
+        el("button",{type:"button",class:"icon",text:"×","aria-label":(i+1)+"단계 삭제",title:"이 단계 삭제",disabled:n<=1,onclick:function(){stash.steps.push(steps.splice(i,1)[0]);structural();}})
+      ]),
+      msg
+    ]));
+  });
+  $("step-count").value=steps.length;
+  $("step-minus").disabled=steps.length<=1;
+  $("step-plus").disabled=steps.length>=MAXS;
+}
+function move(i,d){var a=L().steps,t=a[i];a[i]=a[i+d];a[i+d]=t;structural();}
+function setStepCount(n){
+  var steps=L().steps;
+  n=Math.max(1,Math.min(MAXS,Math.round(n)||1));
+  while(steps.length>n)stash.steps.push(steps.pop());
+  while(steps.length<n)steps.push(stash.steps.pop()||blankStep());
+  structural();
+}
+$("step-minus").addEventListener("click",function(){setStepCount(L().steps.length-1);});
+$("step-plus").addEventListener("click",function(){setStepCount(L().steps.length+1);});
+$("step-count").addEventListener("change",function(e){setStepCount(Number(e.target.value));});
+
+function renderChain(){
+  var box=$("chain");box.textContent="";
+  CHAINS.forEach(function(c){
+    var r=el("input",{type:"radio",name:"chain",id:"chain-"+c[0],value:c[0],checked:L().chain===c[0],onchange:function(){L().chain=c[0];touched();}});
+    box.appendChild(el("label",{},[r,el("span",{},[el("b",{text:c[1]}),el("small",{text:c[2]})])]));
+  });
+  var lg=$("legend");lg.textContent="";
+  PROMPTS.forEach(function(p,i){lg.appendChild(el("span",{},[el("i",{class:"p"+i}),document.createTextNode(p[1])]));});
+}
+function teachTarget(ls){
+  var need=[];ls.steps.forEach(function(s,i){if(s.prompt!=="I")need.push(i);});
+  if(!need.length)return {idx:[],text:"모든 단계를 독립적으로 수행합니다. 유지와 일반화(다른 장소, 다른 재료)를 목표로 삼아 보세요."};
+  if(ls.chain==="forward")return {idx:[need[0]],text:"지금 가르칠 단계: "+(need[0]+1)+"단계 (촉진이 필요한 첫 단계)"};
+  if(ls.chain==="backward"){var k=need[need.length-1];return {idx:[k],text:"지금 가르칠 단계: "+(k+1)+"단계 (촉진이 필요한 마지막 단계)"};}
+  return {idx:need,text:"촉진을 줄 단계: "+need.map(function(i){return i+1;}).join(", ")+"단계. 나머지는 스스로 하게 둡니다."};
+}
+
+/* ---------- 4. 수준별 목표 ---------- */
+function stepOptions(sel,val){
+  sel.textContent="";
+  L().steps.forEach(function(_,i){sel.appendChild(el("option",{value:String(i+1),text:(i+1)+"단계"}));});
+  sel.value=String(val);
+}
+function clampLevels(ls){
+  var n=ls.steps.length;
+  ls.levels.forEach(function(lv){lv.from=Math.max(1,Math.min(n,lv.from||1));lv.to=Math.max(lv.from,Math.min(n,lv.to||n));});
+}
+function renderLevels(){
+  var box=$("levels");box.textContent="";
+  var levels=L().levels;
+  clampLevels(L());
+  levels.forEach(function(lv,i){
+    var from=el("select",{id:"lv-from-"+i,"aria-label":"시작 단계",onchange:function(e){lv.from=Number(e.target.value);if(lv.to<lv.from){lv.to=lv.from;to.value=String(lv.to);}touched();}});
+    var to=el("select",{id:"lv-to-"+i,"aria-label":"끝 단계",onchange:function(e){lv.to=Number(e.target.value);if(lv.from>lv.to){lv.from=lv.to;from.value=String(lv.from);}touched();}});
+    stepOptions(from,lv.from);stepOptions(to,lv.to);
+    var ev=el("select",{id:"lv-eval-"+i,onchange:function(e){lv.evalm=e.target.value;touched();}},EVALS.map(function(x){return el("option",{value:x,text:x});}));
+    ev.value=lv.evalm||EVALS[0];
+    function txt(key,label,ph){
+      return el("label",{class:"field"},[el("span",{text:label}),
+        el("input",{type:"text",id:"lv-"+key+"-"+i,value:lv[key]||"",placeholder:ph,oninput:function(e){lv[key]=e.target.value;touched();}})]);
+    }
+    var sent=el("p",{class:"sentence"});sent.dataset.sent=i;
+    var chips=el("div",{class:"chips"});chips.dataset.chips=i;
+    var msg=el("div",{class:"msg"});msg.dataset.lvMsg=i;
+    box.appendChild(el("div",{class:"level"},[
+      el("div",{class:"level-top"},[
+        el("input",{type:"text",id:"lv-name-"+i,value:lv.name,"aria-label":"수준 이름",oninput:function(e){lv.name=e.target.value;touched();}}),
+        el("button",{type:"button",class:"icon",text:"×","aria-label":lv.name+" 삭제",title:"이 수준 삭제",disabled:levels.length<=1,onclick:function(){stash.levels.push(levels.splice(i,1)[0]);structural();}})
+      ]),
+      el("div",{class:"grid"},[
+        txt("cond","조건 (상황·지원)","예: 그림 순서표를 보며"),
+        el("div",{class:"field"},[el("span",{text:"도달할 과제분석 단계"}),el("div",{class:"range"},[from,document.createTextNode("~"),to])]),
+        txt("action","행동 (관찰 가능한 동사)","예: 스스로 수행한다"),
+        txt("crit","기준 (횟수·정확도·기간)","예: 5회 중 4회 이상"),
+        el("label",{class:"field"},[el("span",{text:"평가 방법"}),ev])
+      ]),
+      sent,chips,msg
+    ]));
+  });
+  $("level-count").value=levels.length;
+  $("level-minus").disabled=levels.length<=1;
+  $("level-plus").disabled=levels.length>=MAXL;
+}
+function setLevelCount(n){
+  var levels=L().levels;
+  n=Math.max(1,Math.min(MAXL,Math.round(n)||1));
+  while(levels.length>n)stash.levels.push(levels.pop());
+  while(levels.length<n){
+    var lv=stash.levels.pop();
+    if(!lv){lv=blankLevel(levels.length);lv.to=L().steps.length;}
+    levels.push(lv);
+  }
+  structural();
+}
+$("level-minus").addEventListener("click",function(){setLevelCount(L().levels.length-1);});
+$("level-plus").addEventListener("click",function(){setLevelCount(L().levels.length+1);});
+$("level-count").addEventListener("change",function(e){setLevelCount(Number(e.target.value));});
+$("btn-spread").addEventListener("click",function(){spread(L());structural();});
+
+function rangeText(ls,lv){
+  var n=ls.steps.length;
+  if(lv.from===1&&lv.to===n)return "전 과정(1~"+n+"단계)";
+  return lv.from===lv.to?lv.from+"단계":lv.from+"~"+lv.to+"단계";
+}
+function sentence(ls,lv){
+  var parts=[(lv.cond||"").trim(),((ls.title||"").trim()||"(목표 과제)")+" "+rangeText(ls,lv)+"을(를)",(lv.crit||"").trim(),(lv.action||"").trim().replace(/[.。]+$/,"")||"(행동)"];
+  return parts.filter(Boolean).join(" ")+".";
+}
+
+/* ---------- 파생 표시 ---------- */
+function outputText(){
+  var T=[];
+  T.push("[개별화교육계획] 차시별 과제분석 및 수준별 교육목표");
+  T.push("학생: "+(state.student||"-")+" / 학년·과정: "+(state.grade||"-")+" / 교과·영역: "+(state.area||"-"));
+  T.push("단원·제재: "+(state.unit||"-")+" (총 "+state.lessons.length+"차시)");
+  T.push("현행 수준: "+(state.present||"-"));
+  state.lessons.forEach(function(ls,k){
+    clampLevels(ls);
+    var b=baseline(ls),ch=CHAINS.filter(function(c){return c[0]===ls.chain;})[0]||CHAINS[0];
+    T.push("");
+    T.push("━━ "+(k+1)+"차시: "+(ls.title||"(목표 과제 미작성)")+" ━━");
+    T.push("■ 과제분석 ("+b.n+"단계, 지도 방법: "+ch[1]+")");
+    ls.steps.forEach(function(s,i){T.push((i+1)+". "+(s.text||"(미작성)")+" [현재: "+pName(s.prompt)+"]");});
+    T.push("기초선: 독립 수행 "+b.ind+"/"+b.n+"단계 ("+b.pct+"%)");
+    T.push("■ 수준별 교육목표 ("+ls.levels.length+"수준)");
+    ls.levels.forEach(function(lv,i){
+      T.push("["+(lv.name||(i+1)+"수준")+"] "+sentence(ls,lv));
+      T.push("   평가 방법: "+(lv.evalm||EVALS[0]));
+    });
+  });
+  return T.join("\n");
+}
+function refresh(){
+  var ls=L(),b=baseline(ls),tg=teachTarget(ls);
+  var badge=(state.cur+1)+"차시"+(ls.title.trim()?" · "+ls.title.trim():"");
+  document.querySelectorAll("[data-cur-badge]").forEach(function(e){e.textContent=badge;});
+  document.querySelectorAll("[data-lesson-meta]").forEach(function(m){
+    var x=state.lessons[Number(m.dataset.lessonMeta)];if(x)m.textContent=lessonMeta(x);
+  });
+  $("btn-prev").disabled=state.cur<=0;
+  $("btn-next").disabled=state.cur>=state.lessons.length-1;
+  var strip=$("strip");strip.textContent="";
+  ls.steps.forEach(function(s,i){
+    strip.appendChild(el("div",{class:tg.idx.indexOf(i)>=0?"target":""},[el("i",{class:"p"+pIndex(s.prompt)}),document.createTextNode(String(i+1))]));
+  });
+  $("baseline").textContent="독립 수행 "+b.ind+"/"+b.n+"단계 ("+b.pct+"%)";
+  $("chain-target").textContent=tg.text;
+  document.querySelectorAll("[data-step-msg]").forEach(function(m){
+    var s=ls.steps[Number(m.dataset.stepMsg)];
+    m.textContent=s&&VAGUE.test(s.text)?"눈으로 관찰할 수 있는 행동으로 바꿔 보세요.":"";
+  });
+  ls.levels.forEach(function(lv,i){
+    var se=document.querySelector('[data-sent="'+i+'"]');if(se)se.textContent=sentence(ls,lv);
+    var ce=document.querySelector('[data-chips="'+i+'"]');
+    var vague=VAGUE.test(lv.action||"");
+    var checks=[["조건",!!(lv.cond||"").trim()],["행동",!!(lv.action||"").trim()&&!vague],["기준",/\d/.test(lv.crit||"")]];
+    if(ce){ce.textContent="";checks.forEach(function(c){ce.appendChild(el("span",{class:"chip "+(c[1]?"ok":"no"),text:c[0]+(c[1]?" 있음":" 보완")}));});}
+    var me=document.querySelector('[data-lv-msg="'+i+'"]');
+    if(me){
+      var tips=[];
+      if(!checks[0][1])tips.push("어떤 상황이나 지원에서 수행하는지 조건을 쓰세요.");
+      if(vague)tips.push("행동을 관찰 가능한 동사로 바꾸세요. (예: 수행한다, 고른다, 말한다)");
+      else if(!checks[1][1])tips.push("학생이 보일 행동을 쓰세요.");
+      if(!checks[2][1])tips.push("기준에 숫자를 넣으세요. (예: 5회 중 4회, 80%, 연속 3회기)");
+      me.textContent=tips.join(" ");
+    }
+  });
+  $("output").textContent=outputText();
+  icons();
+  $("example-flag").textContent=state.example?"지금 보이는 내용은 예시입니다. 고쳐 쓰거나 빈 학습지로 시작하세요.":"";
+}
+function touched(){state.example=false;refresh();save();}
+function structural(){renderSteps();renderLevels();touched();}
+function renderAll(){fillBasic();renderLessons();renderSteps();renderChain();renderLevels();refresh();}
+
+/* ---------- 도구 모음 ---------- */
+$("btn-example").addEventListener("click",function(){state=example();resetStash();renderAll();save();});
+var clearArmed=false,clearTimer;
+$("btn-clear").addEventListener("click",function(e){
+  var btn=e.currentTarget;
+  if(!clearArmed){clearArmed=true;btn.textContent="입력한 내용을 모두 지웁니다. 한 번 더 누르세요";clearTimer=setTimeout(function(){clearArmed=false;btn.textContent="빈 학습지로 시작";},4000);return;}
+  clearTimeout(clearTimer);clearArmed=false;btn.textContent="빈 학습지로 시작";
+  state=blank();resetStash();renderAll();save();
+});
+$("btn-copy").addEventListener("click",function(){
+  var text=outputText(),st=$("copy-status");
+  function fallback(){
+    var r=document.createRange();r.selectNodeContents($("output"));var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+    st.textContent="자동 복사가 막혀 정리본을 선택해 두었습니다. Ctrl+C로 복사하세요.";
+  }
+  try{navigator.clipboard.writeText(text).then(function(){st.textContent="복사했습니다.";setTimeout(function(){st.textContent="";},3000);},fallback);}catch(err){fallback();}
+});
+
+/* ---------- 오픈 소스: Lucide 아이콘, SortableJS 끌어서 놓기 (없어도 글자 단추와 ↑↓로 동작) ---------- */
+var ICON={"↑":"arrow-up","↓":"arrow-down","+":"plus","×":"x","−":"minus"};
+function icons(){
+  if(!window.lucide||!window.lucide.createIcons)return;
+  var found=false;
+  document.querySelectorAll("button.icon").forEach(function(b){
+    var name=ICON[b.textContent];if(!name)return;
+    b.textContent="";var i=document.createElement("i");i.setAttribute("data-lucide",name);b.appendChild(i);found=true;
+  });
+  if(found){try{window.lucide.createIcons();}catch(e){}}
+}
+function reorder(arr,from,to){arr.splice(to,0,arr.splice(from,1)[0]);}
+if(window.Sortable){
+  try{
+    new Sortable($("steps"),{handle:".grab",animation:150,onEnd:function(e){
+      if(e.oldIndex===e.newIndex)return;reorder(L().steps,e.oldIndex,e.newIndex);structural();}});
+    new Sortable($("lessons"),{handle:".grab",animation:150,onEnd:function(e){
+      if(e.oldIndex===e.newIndex)return;var curObj=L();reorder(state.lessons,e.oldIndex,e.newIndex);
+      state.cur=state.lessons.indexOf(curObj);state.example=false;renderLessons();refresh();save();}});
+  }catch(e){}
+}
+document.querySelectorAll("[data-go]").forEach(function(b){
+  b.addEventListener("click",function(){$(b.dataset.go).closest("section").scrollIntoView({behavior:"smooth",block:"start"});});
+});
+
+resetStash();
+state=load();
+renderAll();
+})();
+</script>
+</body>
+</html>
